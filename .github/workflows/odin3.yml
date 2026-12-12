@@ -85,7 +85,7 @@ jobs:
           exit $status
 
       - name: Submodules
-        if: steps.up.outputs.merge != 'none'
+        if: steps.up.outputs.merge != 'none' && false
         run: git submodule update --init --recursive --jobs 8
 
       - name: Free disk space
@@ -138,6 +138,7 @@ jobs:
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
         run: |
           set -euo pipefail
+          touch "$RUNNER_TEMP/stamp"
           ./gradlew assembleRelease -x lintVitalAnalyzeRelease -x lintVitalRelease --console=plain
           cp app/build/outputs/apk/release/*.apk "$RUNNER_TEMP/odin3.apk"
           ccache -s | tail -n 3
