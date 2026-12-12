@@ -128,6 +128,36 @@ public class EmulatorActivity extends AppCompatActivity {
 
 	final XOnBackPressedCallback emu_back_pressed_callback = new XOnBackPressedCallback(this,true);
 
+	//Select+Start held together on one pad closes the game and goes back to the frontend that
+	//launched it (ES-DE), the same exit in every emulator of the console
+	final SparseIntArray exit_combo_held = new SparseIntArray();
+	boolean exiting_to_frontend = false;
+
+	boolean handle_exit_combo(KeyEvent event) {
+		int bit;
+		if (event.getKeyCode() == KeyEvent.KEYCODE_BUTTON_SELECT) bit = 1;
+		else if (event.getKeyCode() == KeyEvent.KEYCODE_BUTTON_START) bit = 2;
+		else return false;
+		int held = exit_combo_held.get(event.getDeviceId());
+		if (event.getAction() == KeyEvent.ACTION_UP) {
+			exit_combo_held.put(event.getDeviceId(), held & ~bit);
+			return false;
+		}
+		if (event.getAction() != KeyEvent.ACTION_DOWN || event.getRepeatCount() != 0) return false;
+		exit_combo_held.put(event.getDeviceId(), held | bit);
+		if ((held | bit) != 3 || exiting_to_frontend) return false;
+		Log.i("aps3e", "Select+Start: leaving the game");
+		exiting_to_frontend = true;
+		close();
+		return true;
+	}
+
+	@Override
+	public boolean dispatchKeyEvent(KeyEvent event) {
+		if (handle_exit_combo(event)) return true;
+		return super.dispatchKeyEvent(event);
+	}
+
 
 	boolean mem_searched = false;
 	Emulator.CheatInfo[] mem_search_results;
