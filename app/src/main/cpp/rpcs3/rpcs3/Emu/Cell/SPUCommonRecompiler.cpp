@@ -25,6 +25,9 @@
 #include <cstring>
 #include <optional>
 #include <unordered_set>
+#ifndef _WIN32
+#include <unistd.h>
+#endif
 
 #include "util/v128.hpp"
 #include "util/simd.hpp"
